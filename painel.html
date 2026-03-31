@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel Conect Sport</title>
+    <style>
+        body { background: #0f172a; color: white; font-family: sans-serif; padding: 20px; }
+        h2 { color: #a3ff12; border-bottom: 2px solid #a3ff12; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #1e293b; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #334155; }
+        th { background: #334155; color: #a3ff12; }
+        .status-pago { color: #4ade80; font-weight: bold; }
+        .status-pendente { color: #fb7185; }
+    </style>
+</head>
+<body>
+
+    <h2>Painel de Gestão - Conect Sport</h2>
+    <p>Lista de Atletas Inscritos:</p>
+
+    <table id="tabelaInscritos">
+        <thead>
+            <tr>
+                <th>Atleta</th>
+                <th>Categoria</th>
+                <th>CPF</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="corpoTabela">
+            </tbody>
+    </table>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC7WxD8TLuaDwwUnsGmxfrYIHRyKtK507s",
+            authDomain: "enquete-agua-azul.firebaseapp.com",
+            projectId: "enquete-agua-azul",
+            storageBucket: "enquete-agua-azul.firebasestorage.app",
+            messagingSenderId: "827920537465",
+            appId: "1:827920537465:web:6f2f68838af8a751be01a8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Função para ler dados em TEMPO REAL (onSnapshot)
+        onSnapshot(collection(db, "inscritos"), (querySnapshot) => {
+            const tabela = document.getElementById('corpoTabela');
+            tabela.innerHTML = ""; // Limpa a tabela antes de atualizar
+
+            querySnapshot.forEach((doc) => {
+                const dado = doc.data();
+                const linha = `
+                    <tr>
+                        <td>${dado.nome_atleta}</td>
+                        <td>${dado.categoria}</td>
+                        <td>${dado.cpf}</td>
+                        <td class="${dado.pago ? 'status-pago' : 'status-pendente'}">
+                            ${dado.pago ? '✅ PAGO' : '⏳ PENDENTE'}
+                        </td>
+                    </tr>
+                `;
+                tabela.innerHTML += linha;
+            });
+        });
+    </script>
+</body>
+</html>
